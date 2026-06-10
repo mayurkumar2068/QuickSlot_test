@@ -2,80 +2,67 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_strings.dart';
-import '../../core/utils/app_dialogs.dart';
+import '../../core/theme/app_colors.dart';
 import '../../state/providers.dart';
-import '../widgets/common_widgets.dart';
+import '../widgets/app_bottom_nav.dart';
 import 'my_bookings_screen.dart';
+import 'profile_screen.dart';
 import 'venues_screen.dart';
 
 class HomeShellScreen extends ConsumerWidget {
   const HomeShellScreen({super.key});
 
+  static const _tabs = [
+    AppBottomNavItem(
+      icon: Icons.stadium_outlined,
+      selectedIcon: Icons.stadium_rounded,
+      label: AppStrings.venuesTab,
+    ),
+    AppBottomNavItem(
+      icon: Icons.event_note_outlined,
+      selectedIcon: Icons.event_note_rounded,
+      label: AppStrings.bookingsNavLabel,
+    ),
+    AppBottomNavItem(
+      icon: Icons.person_outline_rounded,
+      selectedIcon: Icons.person_rounded,
+      label: AppStrings.profileTab,
+    ),
+  ];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedUser = ref.watch(authUserProvider)!;
     final selectedTab = ref.watch(selectedHomeTabProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(AppStrings.appName),
-            Text(
-              '${AppStrings.hiPrefix}, ${selectedUser.name}',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: Colors.black54),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            onPressed: () async {
-              final shouldLogout = await AppDialogs.confirm(
-                context: context,
-                title: AppStrings.logoutConfirmTitle,
-                description: AppStrings.logoutConfirmDescription,
-                confirmText: AppStrings.logoutConfirmCta,
-              );
-              if (!shouldLogout) {
-                return;
-              }
-              await ref.read(authControllerProvider.notifier).logout();
-              ref.invalidate(bookingsProvider);
-              ref.invalidate(venuesProvider);
-              ref.read(selectedHomeTabProvider.notifier).state = 0;
-            },
-            icon: const Icon(Icons.logout_rounded),
-            tooltip: AppStrings.logoutTooltip,
-          ),
-        ],
-      ),
-      body: AiBackground(
+      backgroundColor: _tabBackground(selectedTab),
+      extendBody: true,
+      body: Container(
+        color: _tabBackground(selectedTab),
         child: IndexedStack(
           index: selectedTab,
-          children: const [VenuesScreen(), MyBookingsScreen()],
+          children: const [
+            VenuesScreen(),
+            MyBookingsScreen(),
+            ProfileScreen(),
+          ],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: AppBottomNav(
         selectedIndex: selectedTab,
-        onDestinationSelected: (index) {
+        onSelected: (index) {
           ref.read(selectedHomeTabProvider.notifier).state = index;
         },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.stadium_outlined),
-            selectedIcon: Icon(Icons.stadium),
-            label: AppStrings.venuesTab,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bookmark_outline),
-            selectedIcon: Icon(Icons.bookmark),
-            label: AppStrings.bookingsTab,
-          ),
-        ],
+        items: _tabs,
       ),
     );
+  }
+
+  Color _tabBackground(int tab) {
+    return switch (tab) {
+      0 => AppColors.primary,
+      1 => const Color(0xFFF1F6F3),
+      _ => AppColors.primary,
+    };
   }
 }

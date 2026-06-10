@@ -2,17 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
 
 import '../core/config.dart';
-import 'models.dart';
+import '../domain/entities/models.dart';
+import '../domain/exceptions/api_exception.dart';
 
-class ApiException implements Exception {
-  const ApiException({required this.message, this.statusCode});
-
-  final String message;
-  final int? statusCode;
-
-  @override
-  String toString() => message;
-}
+export '../domain/exceptions/api_exception.dart';
 
 class QuickSlotApi {
   QuickSlotApi({Dio? dio}) : _dio = dio ?? _buildDio();
@@ -169,9 +162,19 @@ class QuickSlotApi {
       String message = 'Something went wrong. Please try again.';
       if (error.type == DioExceptionType.connectionError ||
           error.type == DioExceptionType.connectionTimeout) {
-        message = 'Cannot connect to server. Please start backend API first.';
-      } else if (data is Map<String, dynamic> && data['detail'] is String) {
-        message = data['detail'] as String;
+        message = 'Cannot connect to backend right now. Please try again.';
+      } else if (data is Map<String, dynamic>) {
+        final detail = data['detail'];
+        if (detail is String) {
+          message = detail;
+        } else if (detail is List && detail.isNotEmpty) {
+          final first = detail.first;
+          if (first is Map && first['msg'] is String) {
+            message = first['msg'] as String;
+          } else {
+            message = detail.join(', ');
+          }
+        }
       } else if (error.message != null) {
         message = error.message!;
       }

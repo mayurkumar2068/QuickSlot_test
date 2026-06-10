@@ -3,62 +3,74 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 
 class AppLogo extends StatelessWidget {
-  const AppLogo({super.key, this.size = 56, this.showText = true});
+  const AppLogo({
+    super.key,
+    this.size = 56,
+    this.showText = true,
+    this.centered = false,
+    this.allGreen = false,
+  });
 
   final double size;
   final bool showText;
+  final bool centered;
+  final bool allGreen;
 
   @override
   Widget build(BuildContext context) {
-    final iconSize = size;
-    return Row(
+    final content = Row(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment:
+          centered ? MainAxisAlignment.center : MainAxisAlignment.start,
       children: [
         Container(
-          width: iconSize,
-          height: iconSize,
+          width: size * 0.85,
+          height: size * 0.85,
           decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.12),
             shape: BoxShape.circle,
-            color: Colors.white,
-            border: Border.all(
-              color: AppColors.primary.withValues(alpha: 0.35),
-              width: 2,
-            ),
           ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Icon(
-                Icons.access_time_rounded,
-                size: iconSize * 0.6,
-                color: AppColors.primary,
-              ),
-              Positioned(
-                right: iconSize * 0.2,
-                top: iconSize * 0.18,
-                child: Container(
-                  width: iconSize * 0.18,
-                  height: iconSize * 0.18,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-            ],
+          child: Icon(
+            Icons.access_time_rounded,
+            size: size * 0.55,
+            color: AppColors.primary,
           ),
         ),
         if (showText) ...[
-          const SizedBox(width: 10),
-          Text(
-            'QuickSlot',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppColors.primary,
+          const SizedBox(width: 8),
+          RichText(
+            text: TextSpan(
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.5,
+                fontSize: size * 0.62,
+              ),
+              children: allGreen
+                  ? const [
+                      TextSpan(
+                        text: 'QuickSlot',
+                        style: TextStyle(color: AppColors.primary),
+                      ),
+                    ]
+                  : const [
+                      TextSpan(
+                        text: 'Quick',
+                        style: TextStyle(color: Color(0xFF1F2A22)),
+                      ),
+                      TextSpan(
+                        text: 'Slot',
+                        style: TextStyle(color: AppColors.primary),
+                      ),
+                    ],
             ),
           ),
         ],
       ],
     );
+
+    if (centered) {
+      return Center(child: content);
+    }
+    return content;
   }
 }

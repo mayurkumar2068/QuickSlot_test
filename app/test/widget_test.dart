@@ -20,8 +20,10 @@ class _FakeApi extends QuickSlotApi {
 }
 
 void main() {
-  testWidgets('onboarding renders', (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({});
+  testWidgets('splash to welcome auth flow renders', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'onboarding_seen': true});
     final prefs = await SharedPreferences.getInstance();
 
     await tester.pumpWidget(
@@ -34,8 +36,11 @@ void main() {
       ),
     );
 
+    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
-    expect(find.text('QuickSlot'), findsOneWidget);
-    expect(find.text('Next'), findsOneWidget);
+    expect(find.text('Welcome back 👋'), findsOneWidget);
+    expect(find.text('Login'), findsAtLeastNWidgets(1));
+    expect(find.text('Register'), findsAtLeastNWidgets(1));
+    expect(find.text('Continue as Guest'), findsOneWidget);
   });
 }

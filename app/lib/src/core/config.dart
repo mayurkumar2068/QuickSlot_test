@@ -1,6 +1,9 @@
 enum AppFlavor { development, staging, production }
 
 class AppEnvironment {
+  static const String productionApiBaseUrl =
+      'https://quickslottest-production.up.railway.app';
+
   static const String appEnvName = String.fromEnvironment(
     'APP_ENV',
     defaultValue: 'development',
@@ -8,7 +11,7 @@ class AppEnvironment {
 
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000',
+    defaultValue: productionApiBaseUrl,
   );
 
   static const bool enableVerboseLogs = bool.fromEnvironment(

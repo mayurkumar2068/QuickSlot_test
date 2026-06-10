@@ -1,0 +1,30 @@
+<svg width="360" height="280" viewBox="0 0 360 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="360" height="280" rx="20" fill="#FFFFFF"/>
+  <ellipse cx="180" cy="240" rx="126" ry="24" fill="#E8F4EB"/>
+  <rect x="92" y="34" width="176" height="232" rx="28" fill="#1D242B"/>
+  <rect x="104" y="50" width="152" height="204" rx="18" fill="#FFFFFF"/>
+  <rect x="156" y="42" width="48" height="5" rx="3" fill="#9BA7AF"/>
+  <text x="118" y="82" fill="#263129" font-size="14" font-family="Arial, sans-serif" font-weight="700">June 2024</text>
+  <rect x="118" y="96" width="124" height="64" rx="10" fill="#F3F8F4"/>
+  <rect x="126" y="106" width="14" height="10" rx="3" fill="#D2E7D8"/>
+  <rect x="146" y="106" width="14" height="10" rx="3" fill="#D2E7D8"/>
+  <rect x="166" y="106" width="14" height="10" rx="3" fill="#159B45"/>
+  <rect x="186" y="106" width="14" height="10" rx="3" fill="#D2E7D8"/>
+  <rect x="206" y="106" width="14" height="10" rx="3" fill="#D2E7D8"/>
+  <rect x="226" y="106" width="14" height="10" rx="3" fill="#D2E7D8"/>
+  <rect x="126" y="122" width="14" height="10" rx="3" fill="#D2E7D8"/>
+  <rect x="146" y="122" width="14" height="10" rx="3" fill="#D2E7D8"/>
+  <rect x="166" y="122" width="14" height="10" rx="3" fill="#D2E7D8"/>
+  <rect x="186" y="122" width="14" height="10" rx="3" fill="#D2E7D8"/>
+  <rect x="206" y="122" width="14" height="10" rx="3" fill="#D2E7D8"/>
+  <rect x="226" y="122" width="14" height="10" rx="3" fill="#D2E7D8"/>
+  <rect x="118" y="172" width="124" height="22" rx="8" fill="#F1F8F3"/>
+  <text x="128" y="187" fill="#2B352D" font-size="12" font-family="Arial, sans-serif">6:00 AM</text>
+  <rect x="222" y="181" width="14" height="5" rx="3" fill="#159B45"/>
+  <rect x="118" y="200" width="124" height="22" rx="8" fill="#F1F8F3"/>
+  <text x="128" y="215" fill="#2B352D" font-size="12" font-family="Arial, sans-serif">7:00 AM</text>
+  <rect x="222" y="209" width="14" height="5" rx="3" fill="#9ED2AB"/>
+  <circle cx="252" cy="56" r="24" fill="#159B45"/>
+  <circle cx="252" cy="56" r="20" fill="#FFFFFF"/>
+  <path d="M252 45V57L260 62" stroke="#159B45" stroke-width="3" stroke-linecap="round"/>
+</svg>

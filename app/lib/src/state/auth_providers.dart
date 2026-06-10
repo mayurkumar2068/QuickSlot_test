@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants/storage_keys.dart';
-import '../data/models.dart';
-import '../data/quickslot_api.dart';
+import '../domain/entities/models.dart';
+import '../domain/exceptions/api_exception.dart';
+import '../domain/repositories/auth_repository.dart';
 import 'app_providers.dart';
+import 'repository_providers.dart';
 
 class AuthState {
   const AuthState({
@@ -44,11 +46,11 @@ class AuthState {
 }
 
 class AuthController extends StateNotifier<AuthState> {
-  AuthController(this._api, this._prefs) : super(AuthState.initial) {
+  AuthController(this._repository, this._prefs) : super(AuthState.initial) {
     unawaited(_restoreSession());
   }
 
-  final QuickSlotApi _api;
+  final AuthRepository _repository;
   final SharedPreferences _prefs;
 
   Future<void> _restoreSession() async {
@@ -61,13 +63,12 @@ class AuthController extends StateNotifier<AuthState> {
       );
       return;
     }
-    _api.setAccessToken(token);
+    _repository.setAccessToken(token);
     try {
-      final user = await _api.getMe();
+      final user = await _repository.getMe();
       state = state.copyWith(initialized: true, user: user, accessToken: token);
     } on ApiException {
       await logout();
-      state = state.copyWith(initialized: true);
     }
   }
 
@@ -77,8 +78,11 @@ class AuthController extends StateNotifier<AuthState> {
   }) async {
     state = state.copyWith(isLoading: true);
     try {
-      final session = await _api.login(username: username, password: password);
-      _api.setAccessToken(session.accessToken);
+      final session = await _repository.login(
+        username: username,
+        password: password,
+      );
+      _repository.setAccessToken(session.accessToken);
       await _prefs.setString(StorageKeys.accessToken, session.accessToken);
       state = state.copyWith(
         isLoading: false,
@@ -100,13 +104,13 @@ class AuthController extends StateNotifier<AuthState> {
   }) async {
     state = state.copyWith(isLoading: true);
     try {
-      final session = await _api.register(
+      final session = await _repository.register(
         name: name,
         username: username,
         email: email,
         password: password,
       );
-      _api.setAccessToken(session.accessToken);
+      _repository.setAccessToken(session.accessToken);
       await _prefs.setString(StorageKeys.accessToken, session.accessToken);
       state = state.copyWith(
         isLoading: false,
@@ -122,11 +126,11 @@ class AuthController extends StateNotifier<AuthState> {
 
   Future<void> logout() async {
     try {
-      await _api.logout();
+      await _repository.logout();
     } on ApiException {
       // No-op: local signout must still happen.
     }
-    _api.setAccessToken(null);
+    _repository.setAccessToken(null);
     await _prefs.remove(StorageKeys.accessToken);
     state = state.copyWith(
       initialized: true,
@@ -139,9 +143,9 @@ class AuthController extends StateNotifier<AuthState> {
 
 final authControllerProvider = StateNotifierProvider<AuthController, AuthState>(
   (ref) {
-    final api = ref.watch(quickSlotApiProvider);
+    final repository = ref.watch(authRepositoryProvider);
     final prefs = ref.watch(sharedPreferencesProvider);
-    return AuthController(api, prefs);
+    return AuthController(repository, prefs);
   },
 );
 
@@ -159,6 +163,11 @@ class OnboardingController extends StateNotifier<bool> {
     await _prefs.setBool(StorageKeys.onboardingSeen, true);
     state = true;
   }
+
+  Future<void> reset() async {
+    await _prefs.remove(StorageKeys.onboardingSeen);
+    state = false;
+  }
 }
 
 final onboardingControllerProvider =
@@ -166,3 +175,8 @@ final onboardingControllerProvider =
       final prefs = ref.watch(sharedPreferencesProvider);
       return OnboardingController(prefs);
     });
+
+Future<void> signOut(WidgetRef ref) async {
+  await ref.read(authControllerProvider.notifier).logout();
+  await ref.read(onboardingControllerProvider.notifier).reset();
+}
