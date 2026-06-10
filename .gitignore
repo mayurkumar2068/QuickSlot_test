@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Python backend
+**/__pycache__/
+*.py[cod]
+server/.venv/
+server/__pycache__/
+server/.pytest_cache/
+server/*.db
+server/.env
+server/node_modules/
+
+# Flutter app
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/.packages
+app/build/
+
+# IDE
+.idea/
+.vscode/

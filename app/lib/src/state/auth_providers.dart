@@ -1,0 +1,168 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/constants/storage_keys.dart';
+import '../data/models.dart';
+import '../data/quickslot_api.dart';
+import 'app_providers.dart';
+
+class AuthState {
+  const AuthState({
+    required this.initialized,
+    required this.isLoading,
+    this.user,
+    this.accessToken,
+  });
+
+  final bool initialized;
+  final bool isLoading;
+  final AppUser? user;
+  final String? accessToken;
+
+  AuthState copyWith({
+    bool? initialized,
+    bool? isLoading,
+    AppUser? user,
+    String? accessToken,
+    bool clearUser = false,
+    bool clearToken = false,
+  }) {
+    return AuthState(
+      initialized: initialized ?? this.initialized,
+      isLoading: isLoading ?? this.isLoading,
+      user: clearUser ? null : (user ?? this.user),
+      accessToken: clearToken ? null : (accessToken ?? this.accessToken),
+    );
+  }
+
+  static const AuthState initial = AuthState(
+    initialized: false,
+    isLoading: false,
+  );
+}
+
+class AuthController extends StateNotifier<AuthState> {
+  AuthController(this._api, this._prefs) : super(AuthState.initial) {
+    unawaited(_restoreSession());
+  }
+
+  final QuickSlotApi _api;
+  final SharedPreferences _prefs;
+
+  Future<void> _restoreSession() async {
+    final token = _prefs.getString(StorageKeys.accessToken);
+    if (token == null || token.isEmpty) {
+      state = state.copyWith(
+        initialized: true,
+        clearUser: true,
+        clearToken: true,
+      );
+      return;
+    }
+    _api.setAccessToken(token);
+    try {
+      final user = await _api.getMe();
+      state = state.copyWith(initialized: true, user: user, accessToken: token);
+    } on ApiException {
+      await logout();
+      state = state.copyWith(initialized: true);
+    }
+  }
+
+  Future<void> login({
+    required String username,
+    required String password,
+  }) async {
+    state = state.copyWith(isLoading: true);
+    try {
+      final session = await _api.login(username: username, password: password);
+      _api.setAccessToken(session.accessToken);
+      await _prefs.setString(StorageKeys.accessToken, session.accessToken);
+      state = state.copyWith(
+        isLoading: false,
+        initialized: true,
+        user: session.user,
+        accessToken: session.accessToken,
+      );
+    } catch (_) {
+      state = state.copyWith(isLoading: false);
+      rethrow;
+    }
+  }
+
+  Future<void> register({
+    required String name,
+    required String username,
+    required String email,
+    required String password,
+  }) async {
+    state = state.copyWith(isLoading: true);
+    try {
+      final session = await _api.register(
+        name: name,
+        username: username,
+        email: email,
+        password: password,
+      );
+      _api.setAccessToken(session.accessToken);
+      await _prefs.setString(StorageKeys.accessToken, session.accessToken);
+      state = state.copyWith(
+        isLoading: false,
+        initialized: true,
+        user: session.user,
+        accessToken: session.accessToken,
+      );
+    } catch (_) {
+      state = state.copyWith(isLoading: false);
+      rethrow;
+    }
+  }
+
+  Future<void> logout() async {
+    try {
+      await _api.logout();
+    } on ApiException {
+      // No-op: local signout must still happen.
+    }
+    _api.setAccessToken(null);
+    await _prefs.remove(StorageKeys.accessToken);
+    state = state.copyWith(
+      initialized: true,
+      isLoading: false,
+      clearUser: true,
+      clearToken: true,
+    );
+  }
+}
+
+final authControllerProvider = StateNotifierProvider<AuthController, AuthState>(
+  (ref) {
+    final api = ref.watch(quickSlotApiProvider);
+    final prefs = ref.watch(sharedPreferencesProvider);
+    return AuthController(api, prefs);
+  },
+);
+
+final authUserProvider = Provider<AppUser?>((ref) {
+  return ref.watch(authControllerProvider).user;
+});
+
+class OnboardingController extends StateNotifier<bool> {
+  OnboardingController(this._prefs)
+    : super(_prefs.getBool(StorageKeys.onboardingSeen) ?? false);
+
+  final SharedPreferences _prefs;
+
+  Future<void> complete() async {
+    await _prefs.setBool(StorageKeys.onboardingSeen, true);
+    state = true;
+  }
+}
+
+final onboardingControllerProvider =
+    StateNotifierProvider<OnboardingController, bool>((ref) {
+      final prefs = ref.watch(sharedPreferencesProvider);
+      return OnboardingController(prefs);
+    });

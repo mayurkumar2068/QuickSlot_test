@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "production",
+  "API_BASE_URL": "https://quickslot-api.up.railway.app",
+  "ENABLE_VERBOSE_LOGS": "false"
+}

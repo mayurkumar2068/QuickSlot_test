@@ -1,0 +1,24 @@
+name: Deploy Backend Railway
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "server/**"
+      - "railway.toml"
+      - ".github/workflows/deploy-backend-railway.yml"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    container: ghcr.io/railwayapp/cli:latest
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      RAILWAY_SERVICE: ${{ secrets.RAILWAY_SERVICE }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy backend service
+        run: railway up --service "$RAILWAY_SERVICE" --ci

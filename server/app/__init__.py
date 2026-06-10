@@ -1,0 +1,1 @@
+"""QuickSlot FastAPI application package."""
